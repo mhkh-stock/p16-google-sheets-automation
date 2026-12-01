@@ -173,7 +173,7 @@ function buildWeeklyReport() {
   return nWeeks;
 }
 
-/** Top 5 products by revenue, as live SUMIFS formulas. */
+/** Top 5 products by revenue, as live SUMIF formulas. */
 function buildTopProducts(ss, raw, lastRow) {
   const sheet = ss.getSheetByName(TOP_SHEET);
   sheet.clear();
