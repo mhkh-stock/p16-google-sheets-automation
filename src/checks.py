@@ -200,6 +200,9 @@ check(".gs lists all 6 categories",
       all(f"'{c}'" in gs for c in CATEGORIES))
 check(".gs has an OWNER_EMAIL placeholder",
       "OWNER_EMAIL" in gs and "owner@example.com" in gs)
+check(".gs normalizes week starts to ISO text before dedupe",
+      "toISODate" in gs and "formatDate" in gs,
+      "pasted dates arrive as Dates or text; dedupe/sort must see text")
 
 print(f"\n{len(ran) - len(fails)}/{len(ran)} checks passed")
 if fails:

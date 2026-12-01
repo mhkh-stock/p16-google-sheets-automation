@@ -17,7 +17,7 @@
  * WHAT IT BUILDS (sheets are created if missing):
  *   Weekly Report — one row per week (Mon start), one column per
  *     category, Total and week-on-week growth as live SUMIFS formulas.
- *   Top Products  — top 5 products by revenue, live SUMIFS formulas.
+ *   Top Products  — top 5 products by revenue, live SUMIF formulas.
  *
  * HONEST NOTE: this script reads only the RawData sheet in the same
  * spreadsheet. It never invents numbers — every total is a formula
@@ -34,6 +34,23 @@ const RAW_SHEET = 'RawData';
 const REPORT_SHEET = 'Weekly Report';
 const TOP_SHEET = 'Top Products';
 // ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * Normalises a week_start value from RawData to 'yyyy-MM-dd' text.
+ * Pasted dates arrive as real Dates in one sheet and as text in
+ * another, and the code below must work either way: Date objects
+ * can never be deduped with indexOf (every cell is a different
+ * object, so 295 rows would become 295 "weeks") and sort() with no
+ * comparator would stringify them into weekday order (Oct before
+ * Sep). Normalising to text first keeps the distinct-week list at
+ * one row per week, in calendar order, on any paste.
+ */
+function toISODate(v) {
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return String(v).slice(0, 10);
+}
 
 /** Adds the "Weekly Report" menu when the spreadsheet opens. */
 function onOpen() {
@@ -80,9 +97,10 @@ function buildWeeklyReport() {
     return 0;
   }
 
-  // Distinct week_starts, in order, straight from the data.
+  // Distinct week_starts, in order, straight from the data —
+  // normalised to text first (see toISODate).
   const starts = raw.getRange(2, 3, lastRow - 1, 1).getValues()
-    .map(r => r[0])
+    .map(r => toISODate(r[0]))
     .filter((v, i, a) => a.indexOf(v) === i)
     .sort();
   const nWeeks = starts.length;
@@ -99,8 +117,12 @@ function buildWeeklyReport() {
   for (let i = 0; i < nWeeks; i++) {
     const r = i + 2; // sheet row
     const startCell = "A" + r;
-    // A: week start (as a real date, formatted), B: line count
-    sheet.getRange(r, 1).setValue(new Date(starts[i]));
+    // A: week start, as the same 'yyyy-MM-dd' text the data holds, so
+    // the COUNTIF/SUMIFS criteria below match whether the pasted
+    // dates are real dates or text (Sheets coerces a text date
+    // criterion to a date; a Date criterion against text never
+    // matches). Writing new Date(...) here was the old behaviour.
+    sheet.getRange(r, 1).setValue(starts[i]);
     sheet.getRange(r, 1).setNumberFormat('yyyy-mm-dd');
     sheet.getRange(r, 2).setFormula(
       '=COUNTIF(' + rawRef + '!$C$2:$C$' + lastRow + ',' + startCell + ')');

@@ -26,7 +26,7 @@ their sales file, not from order placement.
 
 **Proof this service works:** this repo's sample — DailyNeeds Mart,
 295 sale lines over 8 weeks, PKR 570,445 total, best week PKR
-86,875, weekend lines averaging 36.0% more units, 61 automated
+86,875, weekend lines averaging 36.0% more units, 62 automated
 checks passing, and a Google Apps Script that rebuilds the same
 report inside Sheets. The sample workbook is the demo the buyer
 sees before ordering.

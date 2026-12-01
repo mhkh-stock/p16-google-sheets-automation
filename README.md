@@ -41,7 +41,7 @@ to run it at all.
 | `src/analyze.py` | Recomputes every headline number from the raw CSV |
 | `src/build_sqlite.py` | Loads the sales file into SQLite |
 | `src/build_workbook.py` | Builds the workbook: 4 sheets, live formulas |
-| `src/checks.py` | Data-quality + reconciliation checks as code — 61 checks, all passing |
+| `src/checks.py` | Data-quality + reconciliation checks as code — 62 checks, all passing |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2` (Python 3.12) |
 
 ## How it fits together
@@ -57,7 +57,7 @@ client's daily sales file ──▶ Apps Script (in Sheets) ──▶ Weekly Rep
                                     │              + weekly_summary.json/csv
                                     ▼
                           src/build_workbook.py ──▶ outputs/weekly_report_SAMPLE.xlsx
-                                    ▲ src/checks.py verifies all of it (61 checks)
+                                    ▲ src/checks.py verifies all of it (62 checks)
 ```
 
 ## Headline numbers (SAMPLE — DailyNeeds Mart, 8 weeks)
@@ -97,3 +97,21 @@ LibreOffice: every weekly total matches the recompute exactly.
 
 Extensions → Apps Script → paste `weekly_report_automation.gs` →
 Save → reload the sheet → Weekly Report menu → Build weekly report.
+
+## Verify it yourself (Python 3.12)
+
+First time only:
+
+```
+pip install -r requirements.txt
+```
+
+Then rebuild everything from the scripts and run the checks:
+
+```
+python3 src/generate_data.py   # regenerates the SAMPLE file (seeded)
+python3 src/analyze.py         # recomputes every headline number
+python3 src/build_sqlite.py    # rebuilds data/processed/sales.db
+python3 src/build_workbook.py  # rebuilds outputs/weekly_report_SAMPLE.xlsx
+python3 src/checks.py          # 62 checks — all must pass
+```
