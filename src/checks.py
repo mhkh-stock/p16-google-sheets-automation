@@ -203,6 +203,11 @@ check(".gs has an OWNER_EMAIL placeholder",
 check(".gs normalizes week starts to ISO text before dedupe",
       "toISODate" in gs and "formatDate" in gs,
       "pasted dates arrive as Dates or text; dedupe/sort must see text")
+check(".gs parses email week date as local midnight, not UTC",
+      "parseISODate(week[0])" in gs and "T00:00:00" in gs and
+      "new Date(week[0])" not in gs,
+      "bare new Date('yyyy-MM-dd') is UTC midnight; west of UTC the "
+      "emailed week would print one day early")
 
 print(f"\n{len(ran) - len(fails)}/{len(ran)} checks passed")
 if fails:

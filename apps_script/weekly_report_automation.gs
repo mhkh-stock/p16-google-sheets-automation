@@ -52,6 +52,20 @@ function toISODate(v) {
   return String(v).slice(0, 10);
 }
 
+/**
+ * Parses a 'yyyy-MM-dd' week-start text back to a Date at local
+ * midnight in the script timezone. A bare new Date('yyyy-MM-dd')
+ * parses as UTC midnight, so in any script timezone west of UTC
+ * Utilities.formatDate would print the PREVIOUS day (e.g. 2026-10-25
+ * for the week of 2026-10-26) — the weekly email would name the
+ * wrong week. Appending 'T00:00:00' makes it local midnight, so the
+ * formatted date is the week start in every timezone.
+ */
+function parseISODate(text) {
+  if (text instanceof Date) return text;
+  return new Date(String(text).slice(0, 10) + 'T00:00:00');
+}
+
 /** Adds the "Weekly Report" menu when the spreadsheet opens. */
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -225,7 +239,7 @@ function emailWeeklySummary() {
     'Weekly sales summary — DailyNeeds Mart',
     '',
     'Latest week starting ' + Utilities.formatDate(
-      new Date(week[0]), Session.getScriptTimeZone(), 'yyyy-MM-dd') +
+      parseISODate(week[0]), Session.getScriptTimeZone(), 'yyyy-MM-dd') +
       ': PKR ' + Number(week[8]).toLocaleString('en-PK'),
     'Week-on-week growth: ' +
       (typeof week[9] === 'number'
@@ -241,7 +255,7 @@ function emailWeeklySummary() {
   ].join('\n');
   MailApp.sendEmail(OWNER_EMAIL,
     'Weekly sales summary — week of ' +
-    Utilities.formatDate(new Date(week[0]),
+    Utilities.formatDate(parseISODate(week[0]),
       Session.getScriptTimeZone(), 'yyyy-MM-dd'),
     body);
 }
